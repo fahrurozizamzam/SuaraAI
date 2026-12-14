@@ -1,0 +1,13 @@
+
+{
+  "name": "suaraai",
+  "version": "1.0.0",
+  "description": "Text to Speech Bahasa Indonesia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
