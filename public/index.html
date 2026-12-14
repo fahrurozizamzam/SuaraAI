@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuaraAI</title>
+<style>
+body{background:#101827;color:white;font-family:Arial;padding:20px}
+.box{max-width:600px;margin:auto;background:#1e293b;padding:20px;border-radius:16px}
+select,textarea,button{width:100%;padding:13px;margin:9px 0;border-radius:9px;border:0;box-sizing:border-box}
+textarea{height:200px}
+button{background:#7c3aed;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🎙️ SuaraAI</h1>
+<p>Text to Speech Bahasa Indonesia</p>
+
+<label>Jenis suara</label>
+<select id="gender">
+<option value="MALE">Pria</option>
+<option value="FEMALE">Wanita</option>
+</select>
+
+<label>Karakter suara</label>
+<select id="voice"></select>
+
+<label>Emosi / Vibe</label>
+<select id="mood">
+<option value="natural">Natural</option>
+<option value="ceria">Ceria</option>
+<option value="sedih">Sedih</option>
+<option value="dramatis">Dramatis</option>
+<option value="puitis">Puitis</option>
+<option value="profesional">Profesional</option>
+</select>
+
+<label>Narasi</label>
+<textarea id="text" placeholder="Tulis narasi kamu di sini..."></textarea>
+
+<button onclick="generate()">GENERATE AUDIO</button>
+<p id="status"></p>
+<audio id="audio" controls style="width:100%"></audio>
+<a id="download" download="SuaraAI.mp3">Download MP3</a>
+</div>
+
+<script>
+const voices={
+MALE:["id-ID-Chirp3-HD-Charon","id-ID-Chirp3-HD-Fenrir","id-ID-Standard-B"],
+FEMALE:["id-ID-Chirp3-HD-Aoede","id-ID-Chirp3-HD-Kore","id-ID-Standard-A"]
+};
+const gender=document.getElementById("gender");
+const voice=document.getElementById("voice");
+function updateVoices(){
+voice.innerHTML="";
+voices[gender.value].forEach(v=>{
+let o=document.createElement("option");
+o.value=v;o.textContent=v;voice.appendChild(o);
+});
+}
+gender.onchange=updateVoices;updateVoices();
+
+async function generate(){
+const text=document.getElementById("text").value.trim();
+if(!text)return alert("Masukkan narasi!");
+document.getElementById("status").textContent="Membuat audio...";
+try{
+const r=await fetch("/api/tts",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+text,
+language:"id-ID",
+voice:voice.value,
+mood:document.getElementById("mood").value
+})
+});
+if(!r.ok)throw new Error("Gagal membuat audio");
+const blob=await r.blob();
+const url=URL.createObjectURL(blob);
+document.getElementById("audio").src=url;
+const a=document.getElementById("download");
+a.href=url;
+a.style.display="block";
+document.getElementById("status").textContent="Audio berhasil dibuat!";
+}catch(e){
+document.getElementById("status").textContent=e.message;
+}
+}
+</script>
+</body>
+</html>
